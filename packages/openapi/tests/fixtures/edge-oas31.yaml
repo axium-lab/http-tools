@@ -1,0 +1,27 @@
+openapi: 3.1.0
+info:
+  title: OpenAPI 3.1
+  version: "1.0.0"
+servers:
+  - url: https://api.example.com
+paths:
+  /things/{thingId}:
+    get:
+      operationId: getThing
+      parameters:
+        - name: thingId
+          in: path
+          required: true
+          schema:
+            type: [string, "null"]
+        - name: mode
+          in: query
+          schema:
+            const: fast
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object

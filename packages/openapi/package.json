@@ -1,0 +1,63 @@
+{
+  "name": "@axium-lab/http-tools-openapi",
+  "version": "0.1.0",
+  "description": "Import an OpenAPI 3 or Swagger 2 document as @axium-lab/http-tools definitions and serve them over MCP",
+  "license": "MIT",
+  "author": "Axium Lab",
+  "keywords": [
+    "mcp",
+    "openapi",
+    "swagger",
+    "http",
+    "tools"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "http-tools-openapi": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./serve": {
+      "types": "./dist/serve.d.ts",
+      "import": "./dist/serve.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/axium-lab/http-tools.git",
+    "directory": "packages/openapi"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup && node ../../scripts/check-dist.mjs .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
+    "@axium-lab/http-tools": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,293 @@
+openapi: 3.0.3
+info:
+  title: Edge cases
+  version: "1.0.0"
+  description: "super-secret-value must not be copied from this description into a tool"
+servers:
+  - url: https://{host}/v1
+    variables:
+      host:
+        default: api.example.com
+paths:
+  /items/{item-id}:
+    parameters:
+      - $ref: "#/components/parameters/ItemId"
+    get:
+      operationId: get-item
+      tags: [items]
+      summary: Fetch one item
+      description: Returns the item.
+      parameters:
+        - name: X-Request-Id
+          in: header
+          required: false
+          description: Caller request id
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: status
+          in: query
+          description: Status filter
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [new, done]
+          style: form
+          explode: false
+        - name: 2fa
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+    post:
+      operationId: createItem
+      tags: [items]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Item"
+          application/xml:
+            schema:
+              $ref: "#/components/schemas/Item"
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema:
+                type: object
+  /files:
+    post:
+      operationId: upload
+      tags: [files]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: ok
+  /reports:
+    get:
+      tags: [reports]
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: string
+  /dup:
+    get:
+      operationId: dup
+      tags: [items]
+      responses:
+        "200":
+          description: ok
+  /dup-again:
+    get:
+      operationId: dup
+      tags: [items]
+      responses:
+        "200":
+          description: ok
+  /secret:
+    get:
+      operationId: getSecret
+      tags: [items]
+      security:
+        - queryKey: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: ok
+  /basic:
+    get:
+      operationId: getBasic
+      security:
+        - basicAuth: []
+      responses:
+        "200":
+          description: ok
+  /cookie:
+    get:
+      operationId: getCookie
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: ok
+  /public:
+    get:
+      operationId: getPublic
+      tags: [items]
+      security: []
+      responses:
+        "200":
+          description: ok
+  /digest:
+    get:
+      operationId: getDigest
+      security:
+        - digestAuth: []
+      responses:
+        "200":
+          description: ok
+  /rows:
+    post:
+      operationId: needsObjectArray
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rows]
+              properties:
+                rows:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+      responses:
+        "200":
+          description: ok
+  /xml:
+    post:
+      operationId: xmlOnly
+      requestBody:
+        required: true
+        content:
+          application/xml:
+            schema:
+              type: object
+              properties:
+                a:
+                  type: string
+      responses:
+        "200":
+          description: ok
+  /loose/{id}:
+    get:
+      operationId: loose
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ok
+  /node:
+    post:
+      operationId: createNode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Node"
+      responses:
+        "200":
+          description: ok
+components:
+  parameters:
+    ItemId:
+      name: item-id
+      in: path
+      required: true
+      description: Item identifier
+      schema:
+        type: string
+        minLength: 1
+        pattern: "^[a-z0-9-]+$"
+  schemas:
+    ItemBase:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+          example: super-secret-value
+        note:
+          type: string
+          pattern: "^[a-z]+$"
+          description: Letters only
+        nested:
+          type: object
+          properties:
+            city:
+              type: string
+        labels:
+          type: array
+          minItems: 0
+          maxItems: 5
+          items:
+            type: string
+    Item:
+      allOf:
+        - $ref: "#/components/schemas/ItemBase"
+        - type: object
+          required: [extra]
+          properties:
+            extra:
+              type: boolean
+    Node:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        child:
+          $ref: "#/components/schemas/Node"
+  securitySchemes:
+    queryKey:
+      type: apiKey
+      in: query
+      name: api_key
+      description: "example super-secret-value should never be copied"
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+    digestAuth:
+      type: http
+      scheme: digest

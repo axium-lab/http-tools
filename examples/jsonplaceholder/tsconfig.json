@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "paths": {
+      "@axium-lab/http-tools": ["../../src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

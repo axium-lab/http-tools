@@ -9,10 +9,11 @@
  */
 
 import { readFileSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// Optional argument: check another package in this repo (the OpenAPI companion).
+const root = process.argv[2] ? resolve(process.argv[2]) : join(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
 const failures = [];
@@ -27,11 +28,19 @@ for (const field of ['main', 'module', 'types']) {
 
 for (const [subpath, conditions] of Object.entries(pkg.exports ?? {})) {
   for (const [condition, target] of Object.entries(conditions)) {
+    if (typeof target !== 'string') continue;
     if (!existsSync(join(root, target))) {
       failures.push(
         `exports["${subpath}"].${condition} points at ${target}, which was not emitted.`,
       );
     }
+  }
+}
+
+const bins = pkg.bin == null ? {} : typeof pkg.bin === 'string' ? { [pkg.name]: pkg.bin } : pkg.bin;
+for (const [name, target] of Object.entries(bins)) {
+  if (!existsSync(join(root, target))) {
+    failures.push(`bin["${name}"] points at ${target}, which was not emitted.`);
   }
 }
 

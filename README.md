@@ -31,6 +31,8 @@ Executing calls is meant for servers; validating and previewing work anywhere.
 
 ## Quick start
 
+### By hand
+
 ```bash
 npm install @axium-lab/http-tools zod
 ```
@@ -38,29 +40,34 @@ npm install @axium-lab/http-tools zod
 ```ts
 import { parseHttpTool, executeHttpTool, toCallToolResult } from '@axium-lab/http-tools';
 
-// 1. When the tool is saved: validate it once, store the canonical form.
 const parsed = parseHttpTool({
   inputSchema: {
     type: 'object',
-    properties: { city: { type: 'string', maxLength: 100 } },
+    properties: { city: { type: 'string' } },
     required: ['city'],
   },
-  config: {
-    method: 'GET',
-    url: 'https://api.weather.example/v1/current',
-    query: { q: '{{city}}', units: 'metric' },
-  },
+  config: { method: 'GET', url: 'https://api.weather.example/v1/current', query: { q: '{{city}}' } },
 });
 if (!parsed.ok) throw new Error(parsed.errors.map((e) => e.message).join('\n'));
 
-// 2. When the model calls it: run it with your credentials and your limits.
 const execution = await executeHttpTool(parsed.value, { city: 'Madrid' }, {
   headers: { authorization: `Bearer ${process.env.WEATHER_KEY}` },
 });
-
-// 3. Answer the MCP client.
 return toCallToolResult(execution);
 ```
+
+The model sends `city`. The host and the credential stay yours: the key is injected when the tool runs, so it is never stored in the definition. A small MCP server written this way, with a client that checks it, is in [`examples/jsonplaceholder`](examples/jsonplaceholder/README.md).
+
+### From an OpenAPI document
+
+[`@axium-lab/http-tools-openapi`](packages/openapi/README.md) reads OpenAPI 3.x or Swagger 2.0 and serves one MCP tool per operation. It is a separate package, so installing this one still adds no runtime dependency.
+
+```bash
+npx @axium-lab/http-tools-openapi serve --spec https://petstore3.swagger.io/api/v3/openapi.json \
+  --base-url https://petstore3.swagger.io
+```
+
+Credentials come from environment variables named after the document's security schemes (`HTTP_TOOLS_AUTH_API_KEY`, and so on). The spec's example values are not copied into the tools.
 
 ## Why
 
@@ -333,6 +340,8 @@ bun run test:bun      # the same suite on the Bun runtime
 bun run test:manual   # end to end against https://api.llm-mock.dev (needs internet)
 bun run build
 ```
+
+`test`, `test:bun`, `typecheck` and `build` also cover `packages/openapi` (the OpenAPI importer and the `serve` CLI). The JSONPlaceholder example is checked by `bun run verify` in `examples/jsonplaceholder` and is not part of `bun run test`.
 
 ## Releasing
 

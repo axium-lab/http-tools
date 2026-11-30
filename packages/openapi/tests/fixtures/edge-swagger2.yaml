@@ -1,0 +1,81 @@
+swagger: "2.0"
+info:
+  title: Swagger edge
+  version: "1.0.0"
+  description: "The sample key special-key must not be copied onto a tool."
+host: old.example.com
+basePath: /v2
+schemes: [http, https]
+securityDefinitions:
+  basicAuth:
+    type: basic
+  queryKey:
+    type: apiKey
+    in: query
+    name: api_key
+paths:
+  /widgets/{widget-id}:
+    get:
+      operationId: getWidget
+      parameters:
+        - name: widget-id
+          in: path
+          required: true
+          type: integer
+          format: int64
+          minimum: 1
+          exclusiveMinimum: true
+        - name: flavors
+          in: query
+          required: true
+          type: array
+          items:
+            type: string
+          collectionFormat: csv
+        - name: ids
+          in: query
+          type: array
+          items:
+            type: integer
+          collectionFormat: multi
+      responses:
+        "200":
+          description: ok
+  /form:
+    post:
+      operationId: postForm
+      consumes: [application/x-www-form-urlencoded]
+      parameters:
+        - name: title
+          in: formData
+          type: string
+          required: true
+      responses:
+        "200":
+          description: ok
+  /widgets:
+    post:
+      operationId: createWidget
+      consumes: [application/json]
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            $ref: "#/definitions/Widget"
+      responses:
+        "201":
+          description: created
+security:
+  - basicAuth: []
+definitions:
+  Widget:
+    type: object
+    required: [sku]
+    properties:
+      sku:
+        type: string
+      count:
+        type: integer
+        minimum: 0
+        maximum: 10

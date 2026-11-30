@@ -43,12 +43,16 @@
   "publishConfig": {
     "access": "public"
   },
+  "workspaces": [
+    "packages/*",
+    "examples/*"
+  ],
   "scripts": {
-    "build": "tsup && node scripts/check-dist.mjs",
-    "clean": "rm -rf dist",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
-    "test": "vitest run",
-    "test:bun": "bunx --bun vitest run",
+    "build": "tsup && node scripts/check-dist.mjs && bun run --cwd packages/openapi build",
+    "clean": "rm -rf dist packages/openapi/dist",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p packages/openapi && tsc --noEmit -p examples/jsonplaceholder",
+    "test": "vitest run && vitest run --config packages/openapi/vitest.config.ts",
+    "test:bun": "bunx --bun vitest run && bunx --bun vitest run --config packages/openapi/vitest.config.ts",
     "test:watch": "vitest",
     "test:manual": "HTTP_TOOLS_MANUAL=1 vitest run"
   },

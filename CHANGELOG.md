@@ -8,6 +8,10 @@ with pre-1.0 conventions: minor bumps signal BREAKING changes; patch bumps are s
 
 ## [Unreleased]
 
+### Added
+
+- Companion package `@axium-lab/http-tools-openapi`: import an OpenAPI 3.x or Swagger 2.0 document (file or URL, JSON or YAML, `$ref`s resolved) into tool definitions, and serve them as an MCP server (`http-tools-openapi serve`). Security schemes are applied from environment variables at call time. The core package still has no runtime dependencies. See `packages/openapi/README.md` and `examples/jsonplaceholder`.
+
 ## [0.1.0] — 2026-11-28
 
 First release.

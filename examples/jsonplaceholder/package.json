@@ -1,0 +1,14 @@
+{
+  "name": "@axium-lab/http-tools-example-jsonplaceholder",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "bun src/server.ts",
+    "verify": "bun src/client.ts"
+  },
+  "dependencies": {
+    "@axium-lab/http-tools": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  }
+}
